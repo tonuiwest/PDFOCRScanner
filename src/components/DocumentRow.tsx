@@ -17,7 +17,7 @@ export function DocumentRow({ doc, onPress, onMore }: { doc: ScanDocument; onPre
       style={({ pressed }) => [styles.row, { backgroundColor: c.surface, borderColor: c.border }, pressed && { opacity: 0.85 }]}
     >
       <View style={[styles.thumb, { backgroundColor: c.surfaceAlt, borderColor: c.border }]}>
-        {doc.thumb ? <Image source={{ uri: doc.thumb }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        {doc.thumb ? <Image source={{ uri: doc.thumb }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" />
           : <Ionicons name="document-text" size={24} color={c.primary} />}
         <View style={styles.pdfTag}><Text style={styles.pdfTagText}>PDF</Text></View>
       </View>

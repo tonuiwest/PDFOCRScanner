@@ -161,7 +161,7 @@ export default function EditorScreen({ route, navigation }: ScreenProps<'Editor'
         renderItem={({ item, index }) => (
           <View style={[styles.tile, { width: tileW, backgroundColor: c.surface, borderColor: c.border }]}>
             <View style={[styles.imageWrap, { backgroundColor: c.surfaceAlt }]}>
-              <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} resizeMode="contain" />
+              <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} resizeMode="contain" resizeMethod="resize" />
               <View style={[styles.pageNo, { backgroundColor: c.overlay }]}><Text style={styles.pageNoText}>{index + 1}</Text></View>
             </View>
             <View style={styles.tools}>
