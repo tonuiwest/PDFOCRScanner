@@ -39,6 +39,19 @@ function withLargeScreenManifest(config) {
       delete activity.$['android:screenOrientation'];
       activity.$['android:resizeableActivity'] = 'true';
     }
+    // Library activities (ML Kit document scanner) are merged in from their own
+    // manifests with a PORTRAIT lock; strip it during manifest merge.
+    cfg.modResults.manifest.$['xmlns:tools'] = 'http://schemas.android.com/tools';
+    const LIB_ACTIVITIES = [
+      'com.google.mlkit.vision.documentscanner.internal.GmsDocumentScanningDelegateActivity',
+    ];
+    app.activity = app.activity ?? [];
+    for (const name of LIB_ACTIVITIES) {
+      let a = app.activity.find((x) => x.$['android:name'] === name);
+      if (!a) { a = { $: { 'android:name': name } }; app.activity.push(a); }
+      a.$['tools:node'] = 'merge';
+      a.$['tools:remove'] = 'android:screenOrientation';
+    }
     return cfg;
   });
 }
@@ -70,6 +83,7 @@ function withR8(config) {
     set('android.enableProguardInReleaseBuilds', 'true');
     set('android.enableShrinkResourcesInReleaseBuilds', 'true');
     set('android.enableR8.fullMode', 'true');
+    set('android.r8.optimizedResourceShrinking', 'true');
     return cfg;
   });
   return withAppBuildGradle(config, (cfg) => {

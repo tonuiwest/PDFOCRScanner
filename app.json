@@ -3,7 +3,7 @@
     "name": "PDF OCR Scanner",
     "slug": "pdfocr-scan",
     "version": "1.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "assetBundlePatterns": [
@@ -52,7 +52,8 @@
             "targetSdkVersion": 36,
             "minSdkVersion": 24,
             "enableProguardInReleaseBuilds": true,
-            "enableShrinkResourcesInReleaseBuilds": true
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "# Play vitals: strip deprecated edge-to-edge Window APIs (no-ops on Android 15+)\n-assumenosideeffects class android.view.Window {\n  public void setStatusBarColor(int);\n  public void setNavigationBarColor(int);\n}\n-assumevalues class android.view.Window {\n  public int getStatusBarColor() return 0;\n}\n"
           },
           "ios": {
             "deploymentTarget": "16.4"
