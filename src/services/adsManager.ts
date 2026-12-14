@@ -34,8 +34,8 @@ const APP_OPEN_ID = pick(TestIds.APP_OPEN, AD_IDS.appOpen);
 const REWARDED_INTERSTITIAL_ID = pick(TestIds.REWARDED_INTERSTITIAL, AD_IDS.rewardedInterstitial);
 
 const AD_FREE_KEY = 'ad_free_until';
-export const AD_FREE_MINUTES = 5;
-export const AD_FREE_ADS_REQUIRED = 3;
+export const AD_FREE_MINUTES = 20;
+export const AD_FREE_ADS_REQUIRED = 2;
 const AD_FREE_PROGRESS_KEY = 'ad_free_progress';
 
 const INTERSTITIAL_COOLDOWN_MS = 45_000;
