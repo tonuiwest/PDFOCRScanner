@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { t } from '../i18n';
@@ -17,7 +18,7 @@ export function DocumentRow({ doc, onPress, onMore }: { doc: ScanDocument; onPre
       style={({ pressed }) => [styles.row, { backgroundColor: c.surface, borderColor: c.border }, pressed && { opacity: 0.85 }]}
     >
       <View style={[styles.thumb, { backgroundColor: c.surfaceAlt, borderColor: c.border }]}>
-        {doc.thumb ? <Image source={{ uri: doc.thumb }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" />
+        {doc.thumb ? <Image source={{ uri: doc.thumb }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" recyclingKey={doc.id} />
           : <Ionicons name="document-text" size={24} color={c.primary} />}
         <View style={styles.pdfTag}><Text style={styles.pdfTagText}>PDF</Text></View>
       </View>

@@ -23,7 +23,9 @@ export const AD_IDS = {
 };
 
 // Test IDs in development so real units never get invalid traffic.
-const pick = (test: string, real: string) => (__DEV__ ? test : real);
+// EXPO_PUBLIC_TEST_ADS=1 forces test units in a standalone build (local QA APKs).
+const USE_TEST_ADS = __DEV__ || process.env.EXPO_PUBLIC_TEST_ADS === '1';
+const pick = (test: string, real: string) => (USE_TEST_ADS ? test : real);
 export const getBannerId = () => pick(TestIds.ADAPTIVE_BANNER, AD_IDS.banner);
 export const getNativeId = () => pick(TestIds.NATIVE, AD_IDS.native);
 const INTERSTITIAL_ID = pick(TestIds.INTERSTITIAL, AD_IDS.interstitial);
@@ -36,12 +38,14 @@ export const AD_FREE_MINUTES = 5;
 export const AD_FREE_ADS_REQUIRED = 3;
 const AD_FREE_PROGRESS_KEY = 'ad_free_progress';
 
-const INTERSTITIAL_COOLDOWN_MS = 60_000;
+const INTERSTITIAL_COOLDOWN_MS = 45_000;
 const INTERSTITIAL_EVERY_N = 1;
 const APP_OPEN_MIN_BACKGROUND_MS = 30_000;
 const APP_OPEN_COOLDOWN_MS = 4 * 60_000;
 const APP_OPEN_TTL_MS = 4 * 60 * 60_000; // Google: app open ads expire after 4h.
 const RETRY_MS = 15_000;
+const LAUNCH_COUNT_KEY = 'launch_count';
+const COLD_START_WAIT_MS = 4_000; // only show the cold-start ad if it is ready fast; never a late pop-up
 
 type Listener = () => void;
 
@@ -98,6 +102,7 @@ class AdsManager {
     this.ready = true;
     this.setupInterstitial();
     this.setupAppOpen();
+    this.coldStartAppOpen();
     AppState.addEventListener('change', this.onAppState);
     this.emit();
   }
@@ -166,6 +171,30 @@ class AdsManager {
     });
     ad.load();
     this.appOpen = ad;
+  }
+
+  /**
+   * Cold start. Before, the app-open ad was preloaded on every launch but only shown after a
+   * 30s background, so most loads matched and expired unseen (high match rate, ~0 impressions).
+   * Now one is shown on cold start from the 2nd launch on, if it is ready within COLD_START_WAIT_MS.
+   */
+  private async coldStartAppOpen() {
+    let launches = 0;
+    try {
+      launches = Number(await AsyncStorage.getItem(LAUNCH_COUNT_KEY)) || 0;
+      await AsyncStorage.setItem(LAUNCH_COUNT_KEY, String(launches + 1));
+    } catch {}
+    if (launches < 1) return; // never on the very first launch
+    const deadline = Date.now() + COLD_START_WAIT_MS;
+    const tick = () => {
+      if (this.showingFullscreen || !this.canShowAds() || Date.now() < this.suppressUntil) return;
+      if (this.appOpenLoadedAt && AppState.currentState === 'active') {
+        this.appOpen?.show().catch(() => {});
+        return;
+      }
+      if (Date.now() < deadline) setTimeout(tick, 250);
+    };
+    tick();
   }
 
   private onAppState = (state: AppStateStatus) => {

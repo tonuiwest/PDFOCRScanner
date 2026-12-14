@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BannerAd, BannerAdSize, NativeAd, NativeAdView, NativeAsset, NativeAssetType, NativeMediaView,
@@ -8,12 +9,24 @@ import { useTheme } from '../context/ThemeContext';
 import { useAds } from '../hooks/useAds';
 import { getBannerId, getNativeId } from '../services/adsManager';
 
-/** Anchored adaptive banner docked at the bottom; owns the bottom safe-area inset. */
-export function BannerSlot() {
+const BANNER_RETRY_MS = 30_000;
+
+/**
+ * Anchored adaptive banner docked at the bottom; owns the bottom safe-area inset.
+ * `collapsible` requests a collapsible banner (opens larger, user collapses it to a normal banner).
+ * A failed load is retried instead of hiding the slot for the rest of the session.
+ */
+export function BannerSlot({ collapsible = false }: { collapsible?: boolean }) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const { canShowAds } = useAds();
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!failed) return;
+    const id = setTimeout(() => { setFailed(false); setAttempt((a) => a + 1); }, BANNER_RETRY_MS);
+    return () => clearTimeout(id);
+  }, [failed]);
   const show = canShowAds && !failed;
   return (
     <View style={{
@@ -25,7 +38,9 @@ export function BannerSlot() {
     }}>
       {show && (
         <BannerAd
+          key={attempt}
           unitId={getBannerId()}
+          requestOptions={collapsible ? { networkExtras: { collapsible: 'bottom' } } : undefined}
           size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
           onAdFailedToLoad={() => setFailed(true)}
         />

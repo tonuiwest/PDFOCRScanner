@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Image, Pressable, StyleSheet, FlatList, Alert, Switch, useWindowDimensions } from 'react-native';
+import { View, Text, Pressable, StyleSheet, FlatList, Alert, Switch, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
+import { maybeAskForReview } from '../services/review';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -134,7 +136,8 @@ export default function EditorScreen({ route, navigation }: ScreenProps<'Editor'
       setBusy(null);
       toast(t('pdfSaved'));
       navigation.reset({ index: 1, routes: [{ name: 'Home' }, { name: 'Documents' }] });
-      setTimeout(() => adsManager.maybeShowInterstitial(), 700);
+      // A successful save is the happiest moment: ask for a rating then, otherwise show the interstitial.
+      setTimeout(async () => { if (!(await maybeAskForReview())) adsManager.maybeShowInterstitial(); }, 700);
     } catch (e: any) {
       setBusy(null);
       Alert.alert(t('pdfFailed'), e?.message ?? t('unknownError'));
@@ -161,7 +164,7 @@ export default function EditorScreen({ route, navigation }: ScreenProps<'Editor'
         renderItem={({ item, index }) => (
           <View style={[styles.tile, { width: tileW, backgroundColor: c.surface, borderColor: c.border }]}>
             <View style={[styles.imageWrap, { backgroundColor: c.surfaceAlt }]}>
-              <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} resizeMode="contain" resizeMethod="resize" />
+              <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} contentFit="contain" cachePolicy="memory" recyclingKey={item.key} />
               <View style={[styles.pageNo, { backgroundColor: c.overlay }]}><Text style={styles.pageNoText}>{index + 1}</Text></View>
             </View>
             <View style={styles.tools}>

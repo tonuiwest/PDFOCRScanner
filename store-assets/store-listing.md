@@ -130,3 +130,32 @@ Secondary: `receipt scanner`, `text scanner`, `copy text from image`, `jpg to pd
 • HD export and A4 / Letter page sizes
 • Faster, smaller and more stable
 ```
+
+---
+
+## v1.2.0 update: what to do in Play Console (ASO checklist)
+
+**Release notes (en-US, ≤500 chars)**
+```
+• Rate us right inside the app: no store redirect
+• Now in 81 languages
+• Faster, lighter image loading and lower memory use
+• Smoother ads and bug fixes
+```
+
+**Localized listings.** `listings.json` (14 locales, full text) + `listings-extra.json` (50 more locales, title + short description) = 64 Play locales. Paste each into Store presence → Main store listing → Manage translations → Add your own translations. Untranslated full descriptions fall back to English: tick "Google Translate" for those rather than leaving them blank.
+
+**Keywords to keep in title/short/full description** (Play ranks on text, there is no keyword field):
+pdf scanner, document scanner, scan to pdf, ocr, image to text, photo to pdf, camera scanner, receipt scanner, copy text from image, offline.
+Use the main keyword 3–5 times in the full description; don't repeat it unnaturally (Play penalises keyword stuffing).
+
+**Conversion levers, in priority order**
+1. Ratings: the new in-app review fires after the 2nd saved PDF (the happy moment). Ratings ≥4.3 are the single biggest ranking + conversion factor.
+2. Screenshots: first 3 carry ~80% of the decision. Use the benefit as a caption ("Scan → PDF in 2 taps", "Copy text from any photo", "Works offline · private"). Localize captions for the top 5 markets (es, pt-BR, hi, id, ar).
+3. Feature graphic + a 15–30 s promo video showing scan → crop → PDF → share.
+4. Store listing experiments: A/B test the icon first, then the title variants above. Run each for 7+ days.
+5. Custom store listings per country for India, Indonesia, Brazil, Mexico (largest scanner-app markets).
+
+**Android vitals.** Keep user-perceived crash rate <1.09% and ANR <0.47%; above those thresholds Play reduces visibility. The bitmap and R8 fixes in this release target the memory warnings in Play Console.
+
+Realistic expectation: these steps raise ranking and install conversion; download volume then depends on ratings, retention and competition in the "PDF scanner" category, so no specific number can be promised.

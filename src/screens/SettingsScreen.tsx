@@ -14,10 +14,11 @@ import { adsManager, AD_FREE_ADS_REQUIRED, AD_FREE_MINUTES } from '../services/a
 import { PageSize, deleteAllDocuments, formatBytes } from '../services/documents';
 import { TextRecognitionScript, getOcrScript, setOcrScript } from '../services/ocrService';
 import {
-  t, LANGUAGES, LangCode, LangSetting, getLanguage, getLanguageSetting, setLanguageSetting, regionDefaultPageSize,
+  t, LANGUAGES, LangCode, LangSetting, getLanguage, NO_CAPS_LANGS, getLanguageSetting, setLanguageSetting, regionDefaultPageSize,
 } from '../i18n';
 import type { StringKey } from '../i18n/en';
 import type { ScreenProps } from '../navigation';
+import { requestReviewNow } from '../services/review';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 const PACKAGE = 'com.wess.pdfocrscanpro';
@@ -31,7 +32,7 @@ const SCRIPTS: [TextRecognitionScript, StringKey][] = [
   [TextRecognitionScript.KOREAN, 'scriptKorean'],
 ];
 // Letter-spacing and upper-casing break joined scripts (Arabic) and look odd in CJK/Indic text.
-const LATIN_UI = !['ar', 'hi', 'ja', 'ko', 'zh'].includes(getLanguage());
+const LATIN_UI = !NO_CAPS_LANGS.includes(getLanguage());
 
 export default function SettingsScreen({ navigation }: ScreenProps<'Settings'>) {
   const { theme, themeMode, setThemeMode, accent, setAccent } = useTheme();
@@ -63,8 +64,12 @@ export default function SettingsScreen({ navigation }: ScreenProps<'Settings'>) 
     { text: t('deleteAllConfirm'), style: 'destructive', onPress: async () => { await deleteAllDocuments(); toast(t('allDeleted'), 'trash'); } },
   ]);
 
-  const rate = () => Linking.openURL(Platform.OS === 'android' ? `market://details?id=${PACKAGE}` : STORE_URL)
-    .catch(() => Linking.openURL(STORE_URL));
+  // In-app review sheet (rate without leaving the app); store page only if the sheet is unavailable.
+  const rate = async () => {
+    if (await requestReviewNow()) return;
+    Linking.openURL(Platform.OS === 'android' ? `market://details?id=${PACKAGE}` : STORE_URL)
+      .catch(() => Linking.openURL(STORE_URL));
+  };
 
   const shareApp = () => Share.share({ message: t('shareAppMessage', { url: STORE_URL }) }).catch(() => {});
 

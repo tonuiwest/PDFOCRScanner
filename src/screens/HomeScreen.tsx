@@ -136,7 +136,7 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
 
           <NativeAdCard style={{ marginTop: 16 }} />
         </ScrollView>
-        <BannerSlot />
+        <BannerSlot collapsible />
       </SafeAreaView>
       {element}
       <LoadingOverlay visible={!!busy || adFreeUnlock.busy} label={busy ?? t('loadingAd')} />
